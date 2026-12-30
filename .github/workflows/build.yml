@@ -55,7 +55,11 @@ jobs:
       - name: Setup feeds and integrate passwall
         run: |
           cd immortalwrt
+          # 此源码仍依赖 packages feed 中的 Rust 工具链；固定到迁移前的版本
+          cp feeds.conf.default feeds.conf
+          sed -i '/^src-git packages /s|$|^aac448d2694378962936c3f2b5cb5b45b68f489f|' feeds.conf
           ./scripts/feeds update -a
+          test -f feeds/packages/lang/rust/rust-package.mk
           # 移除 feeds 中过时/冲突的包（passwall 官方安装方法之二）
           rm -rf feeds/packages/net/xray-core feeds/packages/net/v2ray-geodata \
                  feeds/packages/net/sing-box feeds/packages/net/chinadns-ng \
