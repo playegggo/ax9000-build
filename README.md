@@ -6,6 +6,7 @@ Xiaomi AX9000 固件云端构建仓库 —— 基于 [VIKINGYFY/immortalwrt](htt
 
 - **源码**：VIKINGYFY/immortalwrt @ main（qualcommax / ipq807x，内核 6.18）
 - **PassWall**：官方源（Openwrt-Passwall），含 Xray / Sing-Box / SS-Rust / Hysteria / ShadowTLS / obfs / 插件 / Geoview / HAProxy 全套及完整依赖
+- **ZMesh**：集成 [fxfall/zmesh](https://github.com/fxfall/zmesh) 主控、LuCI 与 backhaul 包，以及 [fxfall/zmesh-agent](https://github.com/fxfall/zmesh-agent) 受控代理
 - **QCN9074 修复**：内置 vendor board-2.bin（160MHz），编译期覆盖 + 首次启动兜底，双保险
 - **硬件控制**：内置 `luci-app-ax900-hardware`（来源 [nixevol/Ax9000WRTBuild](https://github.com/nixevol/Ax9000WRTBuild)，PolyForm NC 1.0.0 非商业许可）——顶部 RGB 七色/轮播/闪烁、前灯灯效、联网指示、温度联动、风扇自动/手动、实时温度与转速
 - **默认配置**：
@@ -32,7 +33,7 @@ Xiaomi AX9000 固件云端构建仓库 —— 基于 [VIKINGYFY/immortalwrt](htt
 
 ```
 ├── .github/workflows/build.yml      # 云编译工作流
-├── configs/seed.config              # 配置种子（defconfig 自动补全）
+├── configs/seed.config              # 配置种子（defconfig 自动补全，含 ZMesh 主控与代理）
 ├── packages/luci-app-ax900-hardware # AX9000 硬件控制应用（LED/风扇/温度）
 ├── files/                           # 固件默认化层（注入 rootfs）
 │   ├── etc/uci-defaults/99-ax9000-defaults  # 首启默认配置
