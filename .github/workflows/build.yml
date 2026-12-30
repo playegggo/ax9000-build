@@ -1,7 +1,7 @@
 # ============================================================
 # AX9000 云编译工作流
 # 源码: VIKINGYFY/immortalwrt@main (满血 NSS 驱动)
-# 集成: passwall 官方包 + QCN9074 vendor board + luci-app-ax900-hardware 硬件控制
+# 集成: passwall + QCN9074 vendor board + AX9000 硬件控制 + ZMesh 主控/代理
 # ============================================================
 name: Build AX9000 Firmware
 
@@ -104,6 +104,22 @@ jobs:
           done
           echo "==== third-party plugins ready ===="
 
+      - name: Integrate ZMesh controller and agent
+        run: |
+          cd immortalwrt
+          git clone --depth 1 https://github.com/fxfall/zmesh /tmp/src-zmesh
+          git clone --depth 1 https://github.com/fxfall/zmesh-agent /tmp/src-zmesh-agent
+          mkdir -p package/zmesh package/zmesh-backhaul package/luci-app-zmesh package/zmesh-agent
+          cp -r /tmp/src-zmesh/zmesh/. package/zmesh/
+          cp -r /tmp/src-zmesh/zmesh-backhaul/. package/zmesh-backhaul/
+          cp -r /tmp/src-zmesh/luci-app-zmesh/. package/luci-app-zmesh/
+          cp -r /tmp/src-zmesh-agent/zmesh-agent/. package/zmesh-agent/
+          echo "==== ZMesh package check ===="
+          for p in zmesh zmesh-backhaul luci-app-zmesh zmesh-agent; do
+            if [ -f "package/$p/Makefile" ]; then echo "OK: $p"; else echo "FATAL: $p Makefile missing"; exit 1; fi
+          done
+          echo "==== ZMesh packages ready ===="
+
       - name: Configure (defconfig + assertions)
         run: |
           cd immortalwrt
@@ -118,6 +134,15 @@ jobs:
                    "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray=y" \
                    "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox=y" \
                    "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_NaiveProxy=y" \
+                   "CONFIG_PACKAGE_zmeshd-ir=y" \
+                   "CONFIG_PACKAGE_zmeshd=y" \
+                   "CONFIG_PACKAGE_zmesh-ctl=y" \
+                   "CONFIG_PACKAGE_luci-app-zmesh=y" \
+                   "CONFIG_PACKAGE_zmesh-agent=y" \
+                   "CONFIG_PACKAGE_zmesh-backhaul=y" \
+                   "CONFIG_ZMESH_BUILD_FULL=y" \
+                   "CONFIG_ZMESH_ENABLE_DLOPEN=y" \
+                   "CONFIG_ZMESH_AGENT_MOD_ZWRT=y" \
                    "CONFIG_PACKAGE_luci-app-wolultra=y" \
                    "CONFIG_PACKAGE_luci-app-mini-diskmanager=y" \
                    "CONFIG_PACKAGE_luci-app-natmapt=y" \
@@ -193,6 +218,11 @@ jobs:
             for p in kmod-nft-tproxy kmod-nft-socket kmod-nft-nat kmod-nf-reject kmod-nf-reject6; do
               grep -q "^$p " "$m" && echo "OK(kmod): $p" || echo "WARN(kmod): $p not in manifest (可能是内核内置)"
             done
+            # -- ZMesh mesh controller, LuCI, backhaul and agent --
+            for p in zmeshd-ir zmeshd zmesh-ctl luci-app-zmesh luci-i18n-zmesh-zh-cn \
+                     zmesh-agent zmesh-backhaul; do
+              grep -q "^$p " "$m" && echo "OK: $p" || { echo "MISSING: $p"; FAIL=1; }
+            done
             # -- 第三方插件（wolultra / mini-diskmanager / natmapt / partexp）--
             for p in luci-app-wolultra luci-i18n-wolultra-zh-cn etherwake \
                      luci-app-mini-diskmanager luci-i18n-mini-diskmanager-zh-cn \
@@ -239,6 +269,7 @@ jobs:
 
             - 源码：VIKINGYFY/immortalwrt @ main（满血 NSS 驱动）
             - 集成：passwall 全依赖（含 NaiveProxy）、QCN9074 vendor board-2.bin
+            - ZMesh：`zmeshd` 主控 / 漫游引擎、LuCI 管理界面、`zmesh-agent` 受控代理及 backhaul 工具
             - 内置 `luci-app-ax900-hardware` 硬件控制（LED / 风扇 / 温度，来自 nixevol/Ax9000WRTBuild，PolyForm NC 1.0.0）
             - 第三方插件：`luci-app-wolultra`（超级网络唤醒）/ `luci-app-mini-diskmanager`（磁盘管理）/ `luci-app-natmapt`（NATMap 打洞）/ `luci-app-partexp`（分区扩容）
             - 语言：后台默认简体中文（英文内置；其他语言可按需加装）
