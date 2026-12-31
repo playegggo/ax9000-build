@@ -108,12 +108,13 @@ jobs:
         run: |
           cd immortalwrt
           git clone --depth 1 https://github.com/fxfall/zmesh /tmp/src-zmesh
-          git clone --depth 1 https://github.com/fxfall/zmesh-agent /tmp/src-zmesh-agent
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/fxfall/ZWRT /tmp/src-zwrt
+          git -C /tmp/src-zwrt sparse-checkout set package/fxfall/zmesh-agent/zmesh-agent
           mkdir -p package/zmesh package/zmesh-backhaul package/luci-app-zmesh package/zmesh-agent
           cp -r /tmp/src-zmesh/zmesh/. package/zmesh/
           cp -r /tmp/src-zmesh/zmesh-backhaul/. package/zmesh-backhaul/
           cp -r /tmp/src-zmesh/luci-app-zmesh/. package/luci-app-zmesh/
-          cp -r /tmp/src-zmesh-agent/zmesh-agent/. package/zmesh-agent/
+          cp -r /tmp/src-zwrt/package/fxfall/zmesh-agent/zmesh-agent/. package/zmesh-agent/
           echo "==== ZMesh package check ===="
           for p in zmesh zmesh-backhaul luci-app-zmesh zmesh-agent; do
             if [ -f "package/$p/Makefile" ]; then echo "OK: $p"; else echo "FATAL: $p Makefile missing"; exit 1; fi
